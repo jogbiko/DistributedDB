@@ -1,0 +1,80 @@
+test
+--- Fragment sizes ---
+'PROJ1'|COUNT(*)
+PROJ1|3
+PROJ2|2
+PROJ3|2
+ASG1|5
+ASG2|5
+ASG3|4
+EMP1|5
+EMP2|5
+EMP3|4
+test
+--- COMPLETENESS + RECONSTRUCTION: rows in original but missing from union of fragments (must be 0) ---
+'PROJ missing'|COUNT(*)
+PROJ missing|0
+'ASG missing'|COUNT(*)
+ASG missing|0
+'EMP missing'|COUNT(*)
+EMP missing|0
+test
+--- RECONSTRUCTION: rows in union of fragments but not in original (must be 0) ---
+'PROJ extra'|COUNT(*)
+PROJ extra|0
+'ASG extra'|COUNT(*)
+ASG extra|0
+'EMP extra'|COUNT(*)
+EMP extra|0
+test
+--- DISJOINTNESS: rows shared by two fragments (must be 0 for a correct fragmentation) ---
+'PROJ1&PROJ2'|COUNT(*)
+PROJ1&PROJ2|0
+'PROJ1&PROJ3'|COUNT(*)
+PROJ1&PROJ3|0
+'PROJ2&PROJ3'|COUNT(*)
+PROJ2&PROJ3|0
+'ASG1&ASG2'|COUNT(*)
+ASG1&ASG2|0
+'ASG1&ASG3'|COUNT(*)
+ASG1&ASG3|0
+'ASG2&ASG3'|COUNT(*)
+ASG2&ASG3|0
+'EMP1&EMP2'|COUNT(*)
+EMP1&EMP2|0
+'EMP1&EMP3'|COUNT(*)
+EMP1&EMP3|1
+'EMP2&EMP3'|COUNT(*)
+EMP2&EMP3|1
+test
+--- EMP duplicated rows (the disjointness evidence) ---
+'in EMP1 and EMP3'|ENO
+in EMP1 and EMP3|E1
+'in EMP2 and EMP3'|ENO
+in EMP2 and EMP3|E5
+test
+--- PAY replication: copies identical to original (differences must be 0) ---
+'PAY vs PAY1'|COUNT(*)
+PAY vs PAY1|0
+'PAY vs PAY2'|COUNT(*)
+PAY vs PAY2|0
+'PAY vs PAY3'|COUNT(*)
+PAY vs PAY3|0
+test
+--- The 3 common queries, run locally at one site ---
+'Q1 Montreal employees'|GROUP_CONCAT(ENAME, ', ')
+Q1 Montreal employees|James Smith, David Jackson, Barbara White, Mary Jones, Michael Miller
+'Q2 Vancouver projects'|GROUP_CONCAT(PNAME || ' (' || BUDGET || ')', ', ')
+Q2 Vancouver projects|Product Y (250000), AI Platform (400000)
+'Q3 salary for title Elec. Eng. (local PAY1)'|SAL
+Q3 salary for title Elec. Eng. (local PAY1)|90000
+'EMP vs EMP_AT1'|COUNT(*)
+EMP vs EMP_AT1|0
+'EMP vs EMP_AT2'|COUNT(*)
+EMP vs EMP_AT2|0
+'EMP vs EMP_AT3'|COUNT(*)
+EMP vs EMP_AT3|0
+'Q1 Montreal employees (EMP_AT1 + ASG1)'|GROUP_CONCAT(ENAME, ', ')
+Q1 Montreal employees (EMP_AT1 + ASG1)|James Smith, Mary Jones, Michael Miller, David Jackson, Barbara White
+'Q3 salary of E5 (EMP_AT1 + PAY1)'|SAL
+Q3 salary of E5 (EMP_AT1 + PAY1)|90000
