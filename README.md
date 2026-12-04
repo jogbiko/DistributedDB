@@ -10,14 +10,13 @@ GitHub repository: https://github.com/jogbiko/DistributedDB
 | File | What it is |
 |---|---|
 | `Part-A-Research-Report.docx` / `.pdf` | Part A: how AI supports distributed database development (IEEE format), answering the five set questions, with references. |
-| `Part-C-Evaluation-and-Reflection.docx` | Part C: what the AI did well, what it got wrong, what we corrected, real-world usefulness, with two prompt and output examples. |
-| `AI-USAGE-EVIDENCE.md` | Every prompt sent to the AI (Gemini) and every output received, word for word. |
+| `Part-C-Evaluation-and-Reflection.docx` | Submitted separately. |
+| `AI-USAGE-EVIDENCE.md` | Every prompt sent to the AI and every output received. |
 | `schema-and-data.sql` | Base database: EMP, PAY, PROJ, ASG with sample data. |
 | `fragmentation-applied.sql` | The AI-suggested fragmentation, applied exactly as proposed. |
 | `tests.sql` | Correctness tests: completeness, reconstruction, disjointness, plus the common queries. |
 | `fragmentation-corrected.sql` | Our corrected design (EMP replicated instead of derived-fragmented) with its checks. |
 | `testing-record.md` | Rule-by-rule test results and our analysis. |
-| `Presentation-Dec-11.pptx` | Presentation slides. |
 
 **Part B, Option 2 (AI-Assisted Database Fragmentation):** a small company database over three sites (Montreal, Vancouver, New York). An AI tool (Gemini) suggested a fragmentation strategy; we applied it, tested it against the fragmentation correctness rules, and corrected the part that failed.
 
