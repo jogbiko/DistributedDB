@@ -1,7 +1,7 @@
 # Exploring the Role of AI in Distributed Database Development
 
 CSCI 7785 Distributed Database Systems, Mini Research and Programming Project
-Fairleigh Dickinson University, Vancouver
+Bonaventure Nwigwe and Joy Eboshogwe Ogbiko, Fairleigh Dickinson University, Vancouver
 
 GitHub repository: https://github.com/jogbiko/DistributedDB
 
@@ -9,14 +9,17 @@ GitHub repository: https://github.com/jogbiko/DistributedDB
 
 | File | What it is |
 |---|---|
-| `Part-A-Research-Report.docx` / `.pdf` | Part A: how AI supports distributed database development (IEEE format), answering the five set questions, with references. |
-| `Part-C-Evaluation-and-Reflection.docx` | Submitted separately. |
-| `AI-USAGE-EVIDENCE.md` | Every prompt sent to the AI and every output received. |
+| `README.md` | This file: what the project contains and how to run it. |
+| `Part-A-Research-Report.pdf` (and `.docx`) | Part A: how AI supports distributed database development (IEEE format), answering the five set questions, with references. |
+| `AI-USAGE-EVIDENCE.md` | Every prompt sent to the AI (Gemini) and every output received, word for word, each followed by our evaluation. |
 | `schema-and-data.sql` | Base database: EMP, PAY, PROJ, ASG with sample data. |
 | `fragmentation-applied.sql` | The AI-suggested fragmentation, applied exactly as proposed. |
 | `tests.sql` | Correctness tests: completeness, reconstruction, disjointness, plus the common queries. |
+| `test-results.txt` | Output of `tests.sql` from our own run (step 3 below). |
 | `fragmentation-corrected.sql` | Our corrected design (EMP replicated instead of derived-fragmented) with its checks. |
 | `testing-record.md` | Rule-by-rule test results and our analysis. |
+
+Submitted separately (not in this repository): Part C, the Reflections Word document (`Part-C-Evaluation-and-Reflection.docx`), and the presentation slides (`Presentation-Dec-11.pptx`).
 
 **Part B, Option 2 (AI-Assisted Database Fragmentation):** a small company database over three sites (Montreal, Vancouver, New York). An AI tool (Gemini) suggested a fragmentation strategy; we applied it, tested it against the fragmentation correctness rules, and corrected the part that failed.
 
@@ -34,7 +37,8 @@ sqlite3 project.db < schema-and-data.sql
 sqlite3 project.db < fragmentation-applied.sql
 
 # 3. Run the correctness tests (completeness, reconstruction, disjointness) and the common queries
-sqlite3 project.db < tests.sql
+sqlite3 project.db < tests.sql                      # prints to the screen
+sqlite3 project.db < tests.sql > test-results.txt   # or save it to a file
 
 # 4. Apply our correction (EMP replicated instead of derived-fragmented) and run its checks
 sqlite3 project.db < fragmentation-corrected.sql
