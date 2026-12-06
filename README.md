@@ -10,7 +10,6 @@ GitHub repository: https://github.com/jogbiko/DistributedDB
 | File | What it is |
 |---|---|
 | `README.md` | This file: what the project contains and how to run it. |
-| `Part-A-Research-Report.pdf` (and `.docx`) | Part A: how AI supports distributed database development (IEEE format), answering the five set questions, with references. |
 | `AI-USAGE-EVIDENCE.md` | Every prompt sent to the AI (Gemini) and every output received, word for word, each followed by our evaluation. |
 | `schema-and-data.sql` | Base database: EMP, PAY, PROJ, ASG with sample data. |
 | `fragmentation-applied.sql` | The AI-suggested fragmentation, applied exactly as proposed. |
