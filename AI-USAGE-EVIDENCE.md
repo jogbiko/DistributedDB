@@ -187,6 +187,47 @@ Here is the complete fragmentation strategy:
    By fully replicating the small `PAY` table across all three sites, any site can immediately look up a salary locally using the employee's `TITLE` without needing to perform remote joins across the network.
 
 ============================================================
+OUR EVALUATION OF OUTPUT 1 
+============================================================
+
+We checked every claim in Output 1 by running it as SQL on the sample data
+(fragmentation-applied.sql, then tests.sql; results in testing-record.md).
+
+What was correct
+- PROJ by LOC (primary horizontal): correct. Fragments of 3, 2 and 2 rows
+  (Montreal P1, P4, P7; Vancouver P2, P5; New York P3, P6). Complete,
+  disjoint, and reconstructs by union.
+- ASG derived from PROJ (semijoin on PNO): correct. Each PROJ row is the
+  owner of many ASG rows and each ASG row has exactly one project, so every
+  assignment lands in exactly one fragment (14 rows: Montreal 5,
+  Vancouver 5, New York 4).
+- PAY replicated at all three sites: sensible for a five-row lookup table.
+  Query 3 can be answered locally. (The AI did not mention that replication
+  means every update to PAY must be sent to three sites.)
+
+What was wrong or misleading
+- EMP derived from ASG is not a valid derived fragmentation. Derived
+  horizontal fragmentation follows the owner/member link, and each member
+  tuple must match exactly one owner tuple. An employee matches many ASG rows
+  in different cities, so EMP cannot be a member of ASG. The AI treated a
+  many-to-many link as if it were one-to-many.
+- Disjointness fails. In the sample data E1 (P1 Montreal, P3 New York) is in
+  both EMP1 and EMP3, and E5 (P3 New York, P5 Vancouver) is in both EMP2 and
+  EMP3. The three fragments hold 14 rows for 12 employees.
+- The AI hid this behind a parenthetical ("their record can be replicated or
+  partitioned") and "with duplicate elimination" in the reconstruction rule,
+  without saying the design violates a correctness rule.
+- Completeness holds only because every employee in the sample data has at
+  least one assignment. An employee with no assignment would appear in no
+  EMP fragment. The AI did not state this assumption in Output 1.
+- The claim that Query 1 runs "entirely locally ... with zero inter-site
+  network traffic" was too strong. It is true for the project-side data, but
+  the EMP fragments it relies on are the invalid ones, and an employee's
+  other assignments are stored at other sites.
+
+Verdict on Output 1: useful for PROJ, ASG and PAY, unreliable for EMP. A
+reader who accepted it would have implemented a design with duplicate rows.
+============================================================
 PROMPT 2 (as sent)
 ============================================================
 
@@ -251,3 +292,46 @@ Instead of deriving EMP from ASG, fragment EMP directly based on an attribute na
 
 #### Fix Option B: Redefine the Rule to Allow Overlap (Replication)
 If employees *must* be fragmented based on their project assignments, strict disjointness is mathematically impossible for multi-project employees. In distributed database theory, **overlap is sometimes permitted** for performance reasons (e.g., if E1 needs to be accessed frequently in both Montreal and New York). If you choose this path, you must accept that Disjointness fails, but manage EMP as a **replicating/overlapping** fragment rather than a strictly partitioned one.
+
+============================================================
+OUR EVALUATION OF OUTPUT 2
+============================================================
+
+Agreement with our own tests (tests.sql)
+- Completeness PASS, reconstruction PASS, disjointness FAIL: matches the SQL
+  results row for row. The AI correctly named E1 and E5 as the offending
+  rows.
+- The AI stated the completeness assumption honestly ("assuming all
+  employees have at least one assignment"). We confirmed it matters: adding
+  one employee with no assignment makes the completeness check report a
+  missing row.
+- Reconstruction passes only as a union with duplicates removed. Strictly it
+  is the failed disjointness that makes the EMP fragments overlap.
+
+Where the AI went too far or was unhelpful
+- It said strict disjointness is "mathematically impossible" for
+  multi-project employees. That is true only for a design derived from ASG;
+  a primary fragmentation of EMP on its own attributes is disjoint. The
+  statement is an overstatement.
+- Fix Option A (primary horizontal fragmentation on EMP.Location) assumes a
+  Location attribute. Our EMP(ENO, ENAME, TITLE) has none, so Option A cannot
+  be applied without changing the schema.
+- Fix Option B (allow overlap and replicate) is workable but was described
+  vaguely, with no mention of the cost: every update to an employee must be
+  propagated to every copy.
+
+What we adopted (fragmentation-corrected.sql)
+- Keep the AI's PROJ and ASG fragments, replicate PAY at all sites, and
+  replicate EMP in full at all sites (EMP_AT1 to EMP_AT3), following the
+  direction of Option B. Queries 1, 2 and 3 are then answered locally at each
+  site, and all three correctness rules hold. The price is update
+  propagation to three copies of EMP and PAY.
+
+Overall assessment
+- The AI was good at proposing a standard design and at checking a design
+  when we gave it the exact rows to examine. It was not reliable at
+  producing a correct design unaided: it missed a violation of the rules it
+  was asked to satisfy until we challenged it. Its output needs a human to
+  test it against the data. Full detail is in testing-record.md and in
+  Part C (Evaluation and Reflection). Limitation: one AI tool, one run per
+  prompt, and tests on a small sample instance.
